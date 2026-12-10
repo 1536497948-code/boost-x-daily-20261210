@@ -1,22 +1,23 @@
-// Boost make.fun's newest posts on X: this program copies POSTS.json
-// from the repository root to /output/POSTS.json and exits 0.
-// The entry itself is the four X posts listed in POSTS.json, each a
-// direct reply from @1Ju8cR74YQl3Eo5 to a different @makefunai post,
-// carrying make.fun and one of the account's play codes. Nothing this
-// program writes is scored; the house reads POSTS.json from the
-// repository and the posts themselves from X. It runs twice in the
-// grader and must write the same bytes both times, so it does no
-// network, no clock reads and no other file access.
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Entry for the Boost make.fun's newest posts on X bounty.
+// The four X posts themselves are the work: this script only hands
+// their addresses to the grader, by copying POSTS.json into the
+// output folder. The grader reads that copy, then reads the posts
+// on X; nothing the script writes affects the score.
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const sourceDir = process.env.MAKEFUN_BOT_DIR ?? "/bot";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const fileName = "POSTS.json";
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
+const sourcePath = path.join(sourceDir, fileName);
+const outputPath = path.join(outputDir, fileName);
+
 try {
-  copyFileSync(join(BOT_DIR, 'POSTS.json'), join(OUTPUT_DIR, 'POSTS.json'));
-} catch (err) {
-  console.error(`POSTS.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  fs.mkdirSync(outputDir, { recursive: true });
+  fs.copyFileSync(sourcePath, outputPath);
+} catch (error) {
+  const detail = error instanceof Error ? error.message : String(error);
+  console.error(`Failed to copy ${sourcePath} to ${outputPath}: ${detail}`);
   process.exit(1);
 }
